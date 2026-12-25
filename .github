@@ -1,0 +1,38 @@
+
+name: Build Scritchy Scratchy DSi
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install devkitPro
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential
+          wget https://apt.devkitpro.org/install-devkitpro-pacman
+          sudo bash ./install-devkitpro-pacman
+          sudo dkp-pacman -S --noconfirm nds-dev
+
+      - name: Build ROM
+        run: |
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITARM=$DEVKITPRO/devkitARM
+          arm-none-eabi-gcc --version
+          mkdir -p output
+          ndstool -c output/ScritchyScratchy.nds \
+            -9 main.elf -7 default.arm7 -b icon.bmp "Scritchy Scratchy"
+
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScritchyScratchy-DSi
+          path: output/ScritchyScratchy.nds

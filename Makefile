@@ -5,8 +5,6 @@ ifeq ($(strip $(DEVKITPRO)),)
 $(error DEVKITPRO is not set)
 endif
 
-include $(DEVKITPRO)/libnds/Makefile
-
 TARGET := ScritchyScratchy
 BUILD := build
 SOURCES := .
@@ -18,8 +16,16 @@ ARCH := -mthumb -mthumb-interwork
 CFLAGS := -g -Wall -O2 \
           -mcpu=arm946e-s \
           -mtune=arm946e-s \
-          $(ARCH) \
-          -DARM9
+          $(ARCH)
 
-LDFLAGS :=
+CXXFLAGS := $(CFLAGS)
 
+ASFLAGS := $(ARCH)
+
+LDFLAGS := -specs=ds_arm9.specs \
+           -g $(ARCH) \
+           -Wl,-Map,$(notdir $*).map
+
+LIBS := -lnds9
+
+include $(DEVKITPRO)/libnds/Makefile

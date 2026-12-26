@@ -1,27 +1,27 @@
-
 name: Build Scritchy Scratchy DSi
-
 on:
   push:
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Install devkitPro
-        uses: devkitPro/setup-devkitpro@v1
-        with:
-          devkitARM: true
-          nds: true
-
+        shell: bash
+        run: |
+          wget https://apt.devkitpro.org/install-devkitpro-pacman
+          chmod +x install-devkitpro-pacman
+          sudo ./install-devkitpro-pacman
+          sudo dkp-pacman -Sy --noconfirm nds-dev
+          sudo dkp-pacman -S --noconfirm libnds
+      - name: Configure devkitPro
+        run: |
+          echo "DEVKITPRO=/opt/devkitpro" >> $GITHUB_ENV
+          echo "DEVKITARM=/opt/devkitpro/devkitARM" >> $GITHUB_ENV
       - name: Build game
         run: make
-
       - name: Upload NDS file
         uses: actions/upload-artifact@v4
         with:

@@ -2,35 +2,28 @@
 name: Build Scritchy Scratchy DSi
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install devkitPro
-        run: |
-          wget https://apt.devkitpro.org/install-devkitpro-pacman
-          chmod +x ./install-devkitpro-pacman
-          sudo ./install-devkitpro-pacman
-          sudo dkp-pacman -Syu --noconfirm
-          sudo dkp-pacman -S --noconfirm nds-dev
+        uses: devkitPro/setup-devkitpro@v1
+        with:
+          devkitARM: true
+          nds: true
 
-      - name: Build Nintendo DS ROM
-        run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITARM=$DEVKITPRO/devkitARM
-          make
+      - name: Build game
+        run: make
 
-      - name: Upload ROM
+      - name: Upload NDS file
         uses: actions/upload-artifact@v4
         with:
           name: ScritchyScratchy-DSi
-          path: "*.nds"
-          if-no-files-found: error
+          path: ScritchyScratchy.nds

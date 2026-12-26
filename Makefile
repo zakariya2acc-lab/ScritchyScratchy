@@ -1,31 +1,24 @@
 
 .SUFFIXES:
 
-ifeq ($(strip $(DEVKITPRO)),)
-$(error DEVKITPRO is not set)
-endif
+TARGET      := ScritchyScratchy
+BUILD       := build
+SOURCES     := source
+DATA        :=
+INCLUDES    :=
 
-TARGET := ScritchyScratchy
-BUILD := build
-SOURCES := .
-DATA :=
-INCLUDES :=
+ARCH        := -mthumb -mthumb-interwork
 
-ARCH := -mthumb -mthumb-interwork
+CFLAGS      := -g -Wall -O2 -mcpu=arm7tdmi -mtune=arm7tdmi \
+               -fomit-frame-pointer -ffast-math $(ARCH)
 
-CFLAGS := -g -Wall -O2 \
-          -mcpu=arm946e-s \
-          -mtune=arm946e-s \
-          $(ARCH)
+CXXFLAGS    := $(CFLAGS) -fno-rtti -fno-exceptions
+ASFLAGS     := -g $(ARCH)
 
-CXXFLAGS := $(CFLAGS)
+LDFLAGS     := -specs=ds_arm9.specs -g $(ARCH) \
+               -Wl,-Map,$(notdir $*).map
 
-ASFLAGS := $(ARCH)
+LIBS        := -lnds9
+LIBDIRS     :=
 
-LDFLAGS := -specs=ds_arm9.specs \
-           -g $(ARCH) \
-           -Wl,-Map,$(notdir $*).map
-
-LIBS := -lnds9
-
-include $(DEVKITPRO)/libnds/Makefile
+include $(DEVKITPRO)/ds_rules

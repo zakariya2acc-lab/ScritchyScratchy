@@ -5,6 +5,7 @@ endif
 include $(DEVKITARM)/ds_rules
 TARGET := ScritchyScratchy
 BUILD := build
+# main.c is in the repository root
 SOURCES := .
 INCLUDES := include build
 ARCH := -march=armv5te -mtune=arm946e-s -mthumb
@@ -14,7 +15,7 @@ CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
 ASFLAGS := -g $(ARCH)
 LDFLAGS := -specs=ds_arm9.specs -g $(ARCH) -Wl,-Map,$(TARGET).map
 LIBS := -lnds9
-LIBDIRS := $(LIBNDS) $(PORTLIBS)
+LIBDIRS := $(LIBNDS)
 ifneq ($(BUILD),$(notdir $(CURDIR)))
 export OUTPUT := $(CURDIR)/$(TARGET)
 export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))

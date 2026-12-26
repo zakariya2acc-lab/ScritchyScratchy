@@ -5,7 +5,7 @@ endif
 include $(DEVKITARM)/ds_rules
 TARGET := ScritchyScratchy
 BUILD := build
-SOURCES := source
+SOURCES := .
 INCLUDES := include build
 ARCH := -march=armv5te -mtune=arm946e-s -mthumb
 CFLAGS := -g -Wall -O2 -ffunction-sections -fdata-sections $(ARCH)

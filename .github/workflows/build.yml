@@ -8,13 +8,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Build game with devkitPro Docker
+      - name: Build game with devkitPro
         run: |
           docker run --rm \
             -v "$GITHUB_WORKSPACE:/project" \
             -w /project \
             devkitpro/devkitarm:latest \
-            make
+            bash -c "dkp-pacman -Sy --noconfirm nds-dev && make"
       - name: Upload NDS file
         uses: actions/upload-artifact@v4
         with:

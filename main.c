@@ -2,111 +2,93 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
-#define GRID_SIZE 3
-#define TICKET_PRICE 10
+#define GRID 3
+#define PRICE 10
 static int coins = 100;
-static int revealed[GRID_SIZE][GRID_SIZE];
-static bool ticket_active = false;
+static int cards[GRID][GRID];
 static int scratched = 0;
-static int last_win = 0;
-static void reset_ticket(void)
+static int winnings = 0;
+static bool active = false;
+static void new_ticket(void)
 {
-    for (int y = 0; y < GRID_SIZE; y++)
-    {
-        for (int x = 0; x < GRID_SIZE; x++)
-        {
-            revealed[y][x] = 0;
-        }
-    }
+    for (int y = 0; y < GRID; y++)
+        for (int x = 0; x < GRID; x++)
+            cards[y][x] = 0;
     scratched = 0;
-    last_win = 0;
-    ticket_active = true;
+    winnings = 0;
+    active = true;
 }
-static void draw_game(void)
+static void draw_screen(void)
 {
     consoleClear();
     iprintf("\n");
-    iprintf("  SCRITCHY SCRATCHY\n");
-    iprintf("  ==============================\n\n");
-    iprintf("  COINS: %d\n\n", coins);
-    iprintf("  YOUR SCRATCH TICKET\n\n");
-    for (int y = 0; y < GRID_SIZE; y++)
+    iprintf(" SCRITCHY SCRATCHY\n");
+    iprintf("========================\n\n");
+    iprintf(" COINS: %d\n\n", coins);
+    iprintf(" YOUR TICKET\n\n");
+    for (int y = 0; y < GRID; y++)
     {
-        iprintf("       ");
-        for (int x = 0; x < GRID_SIZE; x++)
+        iprintf("   ");
+        for (int x = 0; x < GRID; x++)
         {
-            if (revealed[y][x])
-                iprintf("[ %d ] ", revealed[y][x]);
-            else
+            if (cards[y][x] == 0)
                 iprintf("[ ? ] ");
+            else
+                iprintf("[ %d ] ", cards[y][x]);
         }
         iprintf("\n\n");
     }
-    iprintf("  SCRATCHED: %d / 9\n\n", scratched);
-    if (!ticket_active)
-    {
-        iprintf("  NO ACTIVE TICKET\n");
-        iprintf("  TOUCH BUY TICKET\n\n");
-    }
+    iprintf(" SCRATCHED: %d / 9\n\n", scratched);
+    if (!active)
+        iprintf(" TOUCH BUY TO START\n");
     else if (scratched < 9)
-    {
-        iprintf("  TOUCH CELLS TO SCRATCH\n\n");
-    }
+        iprintf(" TOUCH CELLS TO SCRATCH\n");
     else
-    {
-        iprintf("  TICKET COMPLETED!\n");
-        iprintf("  WIN: %d COINS\n\n", last_win);
-    }
-    iprintf("  ------------------------------\n");
-    iprintf("  [ BUY TICKET - 10 COINS ]\n");
+        iprintf(" WINNINGS: %d COINS\n", winnings);
+    iprintf("\n------------------------\n");
+    iprintf(" TOUCH BOTTOM TO BUY\n");
 }
 static void buy_ticket(void)
 {
-    if (coins < TICKET_PRICE)
+    if (coins < PRICE)
         return;
-    coins -= TICKET_PRICE;
-    reset_ticket();
+    coins -= PRICE;
+    new_ticket();
 }
-static void scratch_cell(int x, int y)
+static void scratch(int x, int y)
 {
-    if (!ticket_active || scratched >= 9)
+    if (!active || scratched >= 9)
         return;
-    if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE)
+    if (x < 0 || x >= GRID || y < 0 || y >= GRID)
         return;
-    if (revealed[y][x])
+    if (cards[y][x] != 0)
         return;
-    int value = (rand() % 9) + 1;
-    revealed[y][x] = value;
+    cards[y][x] = (rand() % 9) + 1;
     scratched++;
     if (scratched == 9)
     {
         int total = 0;
-        for (int row = 0; row < GRID_SIZE; row++)
-        {
-            for (int col = 0; col < GRID_SIZE; col++)
-            {
-                total += revealed[row][col];
-            }
-        }
+        for (int row = 0; row < GRID; row++)
+            for (int col = 0; col < GRID; col++)
+                total += cards[row][col];
         if (total >= 45)
-            last_win = 100;
+            winnings = 100;
         else if (total >= 35)
-            last_win = 30;
+            winnings = 30;
         else if (total >= 25)
-            last_win = 10;
+            winnings = 10;
         else
-            last_win = 0;
-        coins += last_win;
+            winnings = 0;
+        coins += winnings;
     }
 }
 int main(void)
 {
     touchPosition touch;
     videoSetMode(MODE_0_2D);
-    videoSetModeSub(MODE_0_2D);
     consoleDemoInit();
     srand(12345);
-    draw_game();
+    draw_screen();
     while (1)
     {
         scanKeys();
@@ -115,21 +97,19 @@ int main(void)
             touchRead(&touch);
             int px = touch.px;
             int py = touch.py;
-            // Buy ticket area
             if (py >= 155)
             {
-                if (!ticket_active || scratched == 9)
+                if (!active || scratched == 9)
                     buy_ticket();
             }
-            // Scratch grid area
-            else if (py >= 45 && py < 140)
+            else if (py >= 45 && py < 140 &&
+                     px >= 28 && px < 229)
             {
-                int col = (px - 28) / 67;
-                int row = (py - 45) / 32;
-                if (px >= 28 && px < 229)
-                    scratch_cell(col, row);
+                int x = (px - 28) / 67;
+                int y = (py - 45) / 32;
+                scratch(x, y);
             }
-            draw_game();
+            draw_screen();
         }
         swiWaitForVBlank();
     }

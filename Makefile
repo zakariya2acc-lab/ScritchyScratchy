@@ -21,4 +21,4 @@ LDFLAGS     := -specs=ds_arm9.specs -g $(ARCH) \
 LIBS        := -lnds9
 LIBDIRS     :=
 
-include $(DEVKITPRO)/ds_rules
+include $(DEVKITARM)/ds_rules
